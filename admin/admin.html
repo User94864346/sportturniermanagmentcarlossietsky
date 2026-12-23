@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnier Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header><div><h1>Turnier</h1><small>Adminpanel</small></div><span id="conn" class="pill">Verbinde…</span></header>
+<main>
+  <section class="card">
+    <h2>Turnier</h2>
+    <div class="row"><input id="title" placeholder="Titel"><input id="subtitle" placeholder="Untertitel"><label>Runde <input id="round" type="number" min="1"></label><label><input id="autoRound" type="checkbox"> automatisch</label></div>
+  </section>
+
+  <nav class="tabs"><button class="on" data-tab="fields" data-l="{vs}">Felder</button><button data-tab="games">Spielplan</button><button data-tab="table">Tabelle</button><button data-tab="groups">Gruppen</button><button data-tab="teams" data-l="{ps}">Teams</button><button data-tab="settings">Einstellungen</button></nav>
+
+  <section data-pane="fields">
+    <div class="head"><h2 data-l="{vs}">Felder</h2><div class="row"><button id="startAll" data-a="startAll">▶ Alle starten</button><button data-a="addField" data-l="+ {v}">+ Feld</button></div></div>
+    <div id="fields" class="fields"></div>
+  </section>
+
+  <section data-pane="games" hidden>
+    <div class="head"><h2>Spielplan</h2><button data-a="addGame">+ Spiel</button></div>
+    <div class="card row" style="margin-bottom:.8rem">
+      <label>Spiele pro Runde <input id="perRound" type="number" min="1"></label>
+      <button data-a="generate">Alle Spiele generieren</button>
+      <button class="ghost" data-a="rounds">Runden neu einteilen</button>
+    </div>
+    <p class="hint">Die Einteilung verteilt offene Spiele so auf Runden, dass niemand doppelt spielt und pro Runde höchstens so viele Spiele stattfinden, wie angegeben (meist = Anzahl der Spielorte).</p>
+    <div id="game-form" class="card row" hidden>
+      <select id="g1"></select><select id="g2"></select><input id="gr" type="number" min="1" value="1" title="Runde">
+      <button data-a="saveGame">Spiel hinzufügen</button><button class="ghost" data-a="closeForm">Abbrechen</button>
+    </div>
+    <div class="card table"><table>
+      <thead><tr><th>#</th><th>Runde</th><th>Gruppe</th><th data-l="{p} 1">Team 1</th><th>Ergebnis</th><th data-l="{p} 2">Team 2</th><th>Status</th><th></th></tr></thead>
+      <tbody id="games"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" data-pane="games" hidden>
+    <h2>Spielplan importieren</h2>
+    <p class="hint">Eine Zeile pro Spiel: Runde ; Team A ; Team B (Tab oder Semikolon). Teams per Nummer oder Name, in späteren Phasen auch „Sieger Gruppe 1“ / „Zweiter Gruppe 4“. Ersetzt die Spiele der aktuellen Phase.</p>
+    <textarea id="impSchedule" rows="5" placeholder="1;1;11"></textarea>
+    <div class="row" style="margin-top:.6rem"><button data-a="importSchedule">Spielplan importieren</button></div>
+  </section>
+
+  <section data-pane="table" hidden>
+    <div class="head"><h2>Tabelle</h2></div>
+    <div class="card row" style="margin-bottom:.8rem"><label>Phase <select id="phaseView"></select></label><label>Name der aktuellen Phase <input id="phaseName"></label><button class="ghost" data-a="exportPhases">⬇ Phasen (CSV)</button><button class="ghost" data-a="exportGames">⬇ Spiele (CSV)</button><button class="ghost" data-a="exportAll">⬇ Beide</button></div>
+    <div class="card row" style="margin-bottom:.8rem"><label>Beste pro Gruppe <input id="topN" type="number" min="0"></label><label><input id="topOnly" type="checkbox"> nur diese anzeigen</label><small>0 = alle anzeigen</small></div>
+    <div class="card row" style="margin-bottom:.8rem"><button class="ghost" data-a="advance">Nur die besten behalten</button>
+      <label>Neue Gruppen <input id="ngCount" type="number" min="1" value="2"></label><label>Name <input id="ngName" value="Hauptgruppe"></label><button class="ghost" data-a="newGroups">Neue Gruppen bilden</button>
+      <label><input id="thirdPlace" type="checkbox" checked> Spiel um Platz 3</label><button class="ghost" data-a="ko">K.-o.-Runde einschalten</button><button class="ghost" data-a="resume">Alle wieder zulassen</button>
+      <small>1. „Behalten“ schließt die Phase ab (Tabellen werden gespeichert), alle anderen scheiden aus. 2. „Neue Gruppen“: die Weitergekommenen werden abwechselnd nach Platzierung verteilt (Sieger der Reihe nach, dann die Zweiten …); jede Gruppe bekommt einen Spielort und einen eigenen Spielplan (1 Gruppe = „Finale“ auf allen Spielorten). 3. K.-o.: jederzeit einschaltbar; bei zwei Gruppen über Kreuz (Sieger A – Zweiter B, Sieger B – Zweiter A), danach Finale und optional Spiel um Platz 3.</small></div>
+    <p class="hint" id="tableHint"></p>
+    <div id="standings"></div>
+  </section>
+
+  <section class="card" data-pane="teams" hidden>
+    <h2 data-l="{ps}">Teams</h2>
+    <div class="row"><input id="tname" placeholder="Name"><input id="tplayers" placeholder="Mitglieder (optional), z. B. Max, Anna, Tom"><button data-a="addTeam" data-l="+ {p}">+ Team</button></div>
+    <div id="teams" class="chips"></div>
+  </section>
+  <section data-pane="groups" hidden>
+    <div class="head"><h2>Gruppen</h2><div class="row"><input id="gname" placeholder="Name, z. B. Gruppe A"><button data-a="addGroup">+ Gruppe</button></div></div>
+    <div class="card row" style="margin-bottom:.8rem"><label>Anzahl Gruppen <input id="gcount" type="number" min="1" value="2"></label><button class="ghost" data-a="autoGroups">Automatisch verteilen (zufällig)</button></div>
+    <p class="hint" data-l="Teilnehmer einer Gruppe spielen nur untereinander und nur auf den angehakten {vs}. Beim Vorbereiten eines Spiels wird automatisch ein freier Spielort der Gruppe zugewiesen. Nach Änderungen der Gruppen im Spielplan „Alle Spiele generieren“ wählen.">Teilnehmer einer Gruppe spielen nur untereinander.</p>
+    <div id="groups" class="fields"></div>
+  </section>
+
+  <section class="card" data-pane="teams" hidden>
+    <h2>Teams importieren</h2>
+    <p class="hint">Eine Zeile pro Team: Nummer/Name ; Spieler 1 ; Spieler 2 ; Gruppe (optional). Trennung per Tab oder Semikolon, Excel-Tabellen lassen sich direkt einfügen. Fehlende Gruppen werden angelegt und bekommen der Reihe nach einen Spielort (zuerst die Spielorte anlegen).</p>
+    <textarea id="impTeams" rows="6" placeholder="1;Martin, Frederik;Grube, Niklas;Gruppe 1"></textarea>
+    <div class="row" style="margin-top:.6rem"><button data-a="importTeams">Teams importieren</button></div>
+  </section>
+
+  <section class="card" data-pane="settings" hidden>
+    <h2>Einstellungen</h2>
+    <p class="hint">Passe Begriffe und Regeln an deine Veranstaltung an (Sport, Brettspiel, Quiz …).</p>
+    <div class="row" style="margin-bottom:1rem"><button class="ghost" data-a="preset" data-p="teams">Vorlage: Teams auf Spielfeldern</button><button class="ghost" data-a="preset" data-p="players">Vorlage: Einzelspieler an Tischen</button></div>
+    <div id="settings" class="settings">
+      <label>Spielort, Einzahl<input data-s="venue"></label>
+      <label>Spielort, Mehrzahl<input data-s="venues"></label>
+      <label>Teilnehmer, Einzahl<input data-s="participant"></label>
+      <label>Teilnehmer, Mehrzahl<input data-s="participants"></label>
+      <label>Spielzeit in Minuten (0 = ohne Uhr)<input data-s="minutes" type="number" min="0"></label>
+      <label>Punkte für Sieg<input data-s="win" type="number" step="any"></label>
+      <label>Punkte für Unentschieden<input data-s="draw" type="number" step="any"></label>
+      <label>Punkte für Niederlage<input data-s="loss" type="number" step="any"></label>
+    </div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

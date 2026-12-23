@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bereitmachen</title>
+<link rel="stylesheet" href="display.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1 id="title">Turnier</h1><p id="subtitle"></p></div>
+    <div class="right"><span id="offline" hidden>Keine Verbindung</span><div class="round" id="round"></div></div>
+  </header>
+  <main>
+    <div class="titlebar"><div class="tl"><h2>Bereitmachen</h2><span id="grp"></span></div><div id="pager"></div></div>
+    <div id="list" class="list"></div>
+  </main>
+  <footer>
+    <button data-t="light">Hell</button><button data-t="dark">Dunkel</button><button data-t="projector" title="Beamer, abgedunkelter Raum">Beamer</button><button data-t="projector-light" title="Beamer, helles Zimmer">Beamer hell</button>
+    <div id="bar"></div>
+  </footer>
+</div>
+<script src="display.js"></script>
+</body>
+</html>
